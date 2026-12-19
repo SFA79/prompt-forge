@@ -3,38 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PromptForge Studio — مولد البرومبتات الاحترافي</title>
+<title>PromptForge Studio v2.0 — مولد البرومبتات الاحترافي</title>
 <style>
 :root{--bg:#090d16;--cd:#111827;--bd:#1f2937;--pr:#6366f1;--ac:#10b981;--wr:#f59e0b;--dn:#ef4444;--tx:#f3f4f6;--mt:#9ca3af}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;background:var(--bg);color:var(--tx);min-height:100vh}
 header{background:var(--cd);border-bottom:1px solid var(--bd);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 header h1{margin:0;font-size:1.15rem;display:flex;align-items:center;gap:8px}
-.bdg{background:#6366f122;color:#818cf8;border:1px solid var(--pr);padding:2px 8px;border-radius:12px;font-size:.75rem}
+.bdg{background:#10b98122;color:var(--ac);border:1px solid var(--ac);padding:2px 8px;border-radius:12px;font-size:.75rem}
 main{max-width:960px;margin:18px auto;padding:0 12px}
 .box{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
-.cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.cat{background:var(--bg);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem;transition:.2s}
+.cats,.mods{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.cat,.mod{background:var(--bg);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.83rem;transition:.2s}
 .cat.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.mod.on{background:#10b98122;color:var(--ac);border-color:var(--ac)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);color:#fff;padding:11px;border-radius:9px;font-size:.92rem}
 textarea{min-height:85px;resize:vertical;line-height:1.6}
-button.act{background:var(--pr);color:#fff;border:0;padding:11px 18px;border-radius:9px;font-weight:700;cursor:pointer;flex:1;min-width:140px}
+button.act{background:var(--pr);color:#fff;border:0;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer;flex:1;min-width:130px}
 button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}button.sm{padding:6px 10px;font-size:.8rem;flex:0;min-width:auto}
-.out-box{background:#060910;border:1px solid #2e3a52;border-radius:10px;padding:14px;margin-top:12px;position:relative}
-.out-txt{white-space:pre-wrap;font-family:monospace;font-size:.88rem;line-height:1.65;color:#e2e8f0;direction:ltr;text-align:left}
+.out-box{background:#060910;border:1px solid #2e3a52;border-radius:10px;padding:14px;margin-top:12px}
+.out-txt{white-space:pre-wrap;font-family:monospace;font-size:.86rem;line-height:1.65;color:#e2e8f0;direction:ltr;text-align:left}
 .hist-item{background:var(--bg);border:1px solid var(--bd);border-right:4px solid var(--pr);border-radius:9px;padding:12px;margin-bottom:10px}
-.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.82rem;color:var(--mt)}
+.hist-item.pinned{border-right-color:var(--wr);background:#161b29}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.82rem;color:var(--mt);gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <header>
-  <h1>⚡ PromptForge Studio <span class="bdg">Auto-Save Engine</span></h1>
-  <span style="font-size:.82rem;color:var(--mt)">محفوظ محلياً في متصفحك 100%</span>
+  <h1>⚡ PromptForge Studio <span class="bdg">v2.0 Pro</span></h1>
+  <div style="display:flex;gap:6px">
+    <button class="act sm" style="background:#1f2937" onclick="exportBackup()">⬇️ تصدير نسخة</button>
+    <button class="act sm" style="background:#1f2937" onclick="$('impFile').click()">⬆️ استيراد</button>
+    <input type="file" id="impFile" accept=".json" hidden onchange="importBackup(event)">
+  </div>
 </header>
 <main>
   <div class="box">
-    <h3 style="margin:0 0 8px">1. اختر المجال أو التخصص المطلوب</h3>
+    <h3 style="margin:0 0 8px">1. اختر المجال أو التخصص</h3>
     <div class="cats" id="catList">
       <button class="cat on" data-c="coding">💻 برمجة وتطوير</button>
       <button class="cat" data-c="anime">🎨 أنمي ورسم AI</button>
@@ -43,6 +49,14 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
       <button class="cat" data-c="design">🖌️ تصميم واجهات UI</button>
       <button class="cat" data-c="business">📈 مشاريع وأفكار</button>
       <button class="cat" data-c="custom">✨ شامل / مخصص</button>
+    </div>
+
+    <h4 style="margin:12px 0 6px;font-size:.88rem;color:var(--mt)">2. مُعدّلات الأسلوب الذكية (اختر ما يناسبك):</h4>
+    <div class="mods" id="modList">
+      <button class="mod on" data-m="cot">🧠 تفكير عميق خطوة بخطوة</button>
+      <button class="mod on" data-m="nofluff">⚡ بدون مقدمات وحشو</button>
+      <button class="mod" data-m="vars">🔀 3 بدائل وخيارات متنوعة</button>
+      <button class="mod" data-m="edge">🛡️ معالجة الأخطاء والحالات القصوى</button>
     </div>
 
     <div class="row">
@@ -57,7 +71,7 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
     </div>
 
     <div style="margin-top:10px">
-      <textarea id="idea" placeholder="اكتب فكرتك البسيطة هنا (مثلاً: موقع متجر إلكتروني، أو شخصية ساموراي سايبر بانك) — أو اتركه فارغاً واضغط (برومبت جديد) ليبتكر لك فكرة قوية تلقائياً!"></textarea>
+      <textarea id="idea" placeholder="اكتب فكرتك هنا (مثلاً: موقع متجر إلكتروني، أو شخصية ساموراي سايبر بانك) — أو اتركه فارغاً واضغط (برومبت جديد)!"></textarea>
     </div>
 
     <div class="row">
@@ -75,22 +89,28 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
   </div>
 
   <div class="box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="margin:0">📚 سجل برومبتاتك المحفوظة (<span id="hCount">0</span>)</h3>
-      <button class="act sm" style="background:var(--dn)" onclick="clearHist()">مسح السجل</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <h3 style="margin:0">📚 مكتبتك المحفوظة (<span id="hCount">0</span>)</h3>
+      <div style="display:flex;gap:6px">
+        <button class="act sm" id="favFilterBtn" style="background:#1f2937" onclick="toggleFavFilter()">⭐ المفضلة فقط</button>
+        <button class="act sm" style="background:var(--dn)" onclick="clearHist()">مسح الكل</button>
+      </div>
     </div>
+    <input type="search" id="searchBox" placeholder="🔍 ابحث داخل برومبتاتك المحفوظة بالكلمة أو المجال..." oninput="renderHist()" style="margin-bottom:12px">
     <div id="histList"></div>
   </div>
 </main>
 <script>
 (()=>{
-  const $=i=>document.getElementById(i);
-  let curCat='coding', hist=JSON.parse(localStorage.getItem('pf_prompts_v1')||'[]');
+  window.$=i=>document.getElementById(i);
+  let curCat='coding', onlyFav=false, hist=JSON.parse(localStorage.getItem('pf_prompts_v1')||'[]');
 
   document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.cat').forEach(x=>x.classList.remove('on'));
     b.classList.add('on'); curCat=b.dataset.c;
   });
+
+  document.querySelectorAll('.mod').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
 
   const IDEAS={
     coding:['Build a high-speed browser-based audio synthesizer and WAV exporter in single-file HTML/JS','Create a secure client-side password vault with AES-256 encryption and zero external dependencies','Develop an interactive CSS Grid & Flexbox visual layout generator with instant code export'],
@@ -114,6 +134,7 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
 
   window.buildPrompt=(randomMode)=>{
     const lang=$('langOut').value, lvl=$('level').value;
+    const activeMods=[...document.querySelectorAll('.mod.on')].map(x=>x.dataset.m);
     let rawIdea=$('idea').value.trim();
     if(randomMode||!rawIdea){
       const pool=IDEAS[curCat];
@@ -123,77 +144,120 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
 
     let prompt='';
     if(curCat==='anime'){
+      const extra=activeMods.includes('vars')?' (Provide 3 distinct lighting and composition variations)':'';
       prompt=lang==='en'
-        ? `/imagine prompt: ${rawIdea}, masterpiece, best quality, ultra-detailed anime key visual, dynamic camera angle, volumetric dramatic lighting, crisp lineart, rich color grading, intricate background details, trending on Pixiv and ArtStation --ar 16:9 --v 6.0 --stylize 750`
-        : `أنشئ صورة أنمي احترافية فائقة الدقة: ${rawIdea}، أسلوب استوديوهات الأنمي السينمائية، إضاءة درامية ساحرة، تفاصيل دقيقة جداً في الخلفية والملابس، ألوان غنية وتباين سينمائي، جودة 8K، بدون تشوهات.`;
+        ? `/imagine prompt: ${rawIdea}, masterpiece, best quality, ultra-detailed anime key visual, dynamic camera angle, volumetric dramatic lighting, crisp lineart, rich color grading, intricate background details, trending on Pixiv and ArtStation --ar 16:9 --v 6.0 --stylize 750${extra}`
+        : `أنشئ صورة أنمي احترافية فائقة الدقة: ${rawIdea}، أسلوب استوديوهات الأنمي السينمائية، إضاءة درامية ساحرة، تفاصيل دقيقة جداً، ألوان غنية، جودة 8K، بدون تشوهات${activeMods.includes('vars')?' (قدّم 3 تنويعات مختلفة للإضاءة وزاوية التصوير)':''}.`;
     }else if(lang==='en'){
+      const rules=[
+        'Deliver 100% functional, complete, and ready-to-use output with zero placeholders.',
+        activeMods.includes('cot')?'Think step-by-step internally to ensure architectural accuracy before generating the final answer.':'',
+        activeMods.includes('nofluff')?'ZERO conversational filler, introductions, or conclusions — start directly with the core output.':'',
+        activeMods.includes('vars')?'Provide 3 distinct creative variations/approaches ranked from safest to most innovative.':'',
+        activeMods.includes('edge')?'Anticipate edge cases, security flaws, and performance bottlenecks and handle them proactively.':'',
+        lvl==='god'?'Apply elite-level optimizations that outperform standard solutions.':''
+      ].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
+
       prompt=`Act as a ${ROLES[curCat]}.
 
 ### OBJECTIVE
 Execute the following request at an elite, production-ready standard:
 "${rawIdea}"
 
-### STRICT CONSTRAINTS & ARCHITECTURE
-1. Zero fluff, placeholders, or incomplete snippets — deliver 100% functional, ready-to-use output.
-2. Optimize for maximum performance, edge-case resilience, and clean modular structure.
-3. ${lvl==='god'?'Include advanced optimizations, security hardening, and pro-level techniques that outperform standard solutions.':'Keep the structure clear, well-organized, and immediately actionable.'}
+### STRICT CONSTRAINTS & MODIFIERS
+${rules}
 
 ### OUTPUT FORMAT
-- Start directly with the core solution.
-- Use clear headings, bullet points, or clean single-file code blocks where applicable.
-- End with 3 high-impact pro tips to elevate the result further.`;
+- Use clean headings, bullet points, or complete single-file code blocks where applicable.
+- End with 3 actionable pro tips to maximize results.`;
     }else{
+      const rules=[
+        'قدّم حلاً كاملاً وعملياً 100% بدون اختصار مخل أو ترك أجزاء ناقصة.',
+        activeMods.includes('cot')?'فكّر وحلّل المشكلة خطوة بخطوة بدقة هندسية قبل صياغة الحل النهائي.':'',
+        activeMods.includes('nofluff')?'يُمنع كتابة أي مقدمات ترحيبية أو خاتمات إنشائية — ابدأ بالحل المباشر فوراً.':'',
+        activeMods.includes('vars')?'قدّم 3 بدائل وخيارات متنوعة تتدرج من الحل العملي السريع إلى الحل الابتكاري المتقدم.':'',
+        activeMods.includes('edge')?'عالج جميع الأخطاء المحتملة والحالات القصوى لضمان استقرار النتيجة.':'',
+        lvl==='god'?'أضف تحسينات احترافية متقدمة تتفوق على الحلول التقليدية.':''
+      ].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
+
       prompt=`تقمّص دور خبير عالمي في مجال (${ROLES[curCat]}).
 
 ### الهدف المطلوب
-نفّذ الفكرة التالية بأعلى مستوى احترافي ممكن وجاهز للتطبيق الفوري:
+نفّذ الفكرة التالية بأعلى مستوى احترافي ممكن:
 "${rawIdea}"
 
-### الشروط والمعايير الصارمة
-1. يُمنع الاختصار المخل أو ترك أجزاء ناقصة — قدّم حلاً كاملاً وعملياً 100%.
-2. ${lvl==='god'?'أضف تحسينات متقدمة، معالجة للأخطاء، وأفكاراً إبداعية تتفوق على الحلول التقليدية.':'نظّم الإجابة بشكل منطقي ومباشر وسهل التنفيذ.'}
-3. اعتمد لغة واضحة وعملية بعيدة عن الحشو.
+### الشروط ومُعدّلات الأسلوب
+${rules}
 
 ### صيغة المخرجات
-- ابدأ بالحل الأساسي مباشرة.
-- قسّم النتيجة إلى خطوات أو أقسام منظمة.
+- قسّم النتيجة إلى خطوات أو أقسام منظمة وواضحة.
 - اختم بـ 3 نصائح احترافية لمضاعفة جودة النتيجة.`;
     }
 
     $('currentOut').textContent=prompt;
     $('resultWrap').style.display='block';
 
-    hist.unshift({id:Date.now(),cat:curCat,idea:rawIdea.slice(0,60),text:prompt,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
-    if(hist.length>50)hist.pop();
+    hist.unshift({id:Date.now(),cat:curCat,idea:rawIdea.slice(0,55),text:prompt,pin:false,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+    if(hist.length>100)hist.pop();
+    saveHist();
+  };
+
+  function saveHist(){
     localStorage.setItem('pf_prompts_v1',JSON.stringify(hist));
+    renderHist();
+  }
+
+  window.togglePin=(id)=>{
+    hist=hist.map(x=>x.id===id?{...x,pin:!x.pin}:x);
+    saveHist();
+  };
+
+  window.toggleFavFilter=()=>{
+    onlyFav=!onlyFav;
+    $('favFilterBtn').style.background=onlyFav?'var(--wr)':'#1f2937';
+    $('favFilterBtn').style.color=onlyFav?'#000':'#fff';
     renderHist();
   };
 
-  window.copyText=(id)=>{
-    const txt=$(id).textContent;
-    navigator.clipboard.writeText(txt).then(()=>alert('✅ تم نسخ البرومبت بنجاح!'));
+  window.copyText=(id)=>navigator.clipboard.writeText($(id).textContent).then(()=>alert('✅ تم نسخ البرومبت بنجاح!'));
+
+  window.delItem=(id)=>{hist=hist.filter(x=>x.id!==id);saveHist();};
+
+  window.clearHist=()=>{if(confirm('هل تريد مسح جميع البرومبتات؟')){hist=[];saveHist();}};
+
+  window.exportBackup=()=>{
+    if(!hist.length)return alert('لا توجد برومبتات لتصديرها حالياً');
+    const a=document.createElement('a');
+    a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(hist,null,2));
+    a.download=`PromptForge_Backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
   };
 
-  window.delItem=(id)=>{
-    hist=hist.filter(x=>x.id!==id);
-    localStorage.setItem('pf_prompts_v1',JSON.stringify(hist));
-    renderHist();
+  window.importBackup=(e)=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        const arr=JSON.parse(ev.target.result);
+        if(Array.isArray(arr)){hist=[...arr,...hist];saveHist();alert(`✅ تم استيراد ${arr.length} برومبت بنجاح!`);}
+      }catch{alert('❌ ملف النسخة الاحتياطية غير صالح');}
+    };
+    r.readAsText(f);
   };
 
-  window.clearHist=()=>{
-    if(confirm('هل تريد مسح جميع البرومبتات المحفوظة؟')){
-      hist=[];localStorage.removeItem('pf_prompts_v1');renderHist();
-    }
-  };
-
-  function renderHist(){
-    $('hCount').textContent=hist.length;
-    if(!hist.length){$('histList').innerHTML='<p style="color:var(--mt);font-size:.88rem">لا توجد برومبتات محفوظة بعد. اضغط على (برومبت جديد) للبدء!</p>';return;}
-    $('histList').innerHTML=hist.map(x=>`
-      <div class="hist-item">
+  window.renderHist=()=>{
+    const q=($('searchBox')?.value||'').toLowerCase().trim();
+    let list=[...hist].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+    if(onlyFav)list=list.filter(x=>x.pin);
+    if(q)list=list.filter(x=>x.text.toLowerCase().includes(q)||x.idea.toLowerCase().includes(q)||x.cat.includes(q));
+    $('hCount').textContent=list.length;
+    if(!list.length){$('histList').innerHTML='<p style="color:var(--mt);font-size:.88rem">لا توجد نتائج مطابقة. جرّب توليد برومبت جديد!</p>';return;}
+    $('histList').innerHTML=list.map(x=>`
+      <div class="hist-item ${x.pin?'pinned':''}">
         <div class="hist-head">
-          <span><b>#${x.cat.toUpperCase()}</b> • ${x.idea}... (${x.time})</span>
-          <div style="display:flex;gap:6px">
+          <span>${x.pin?'⭐ ':''}<b>#${x.cat.toUpperCase()}</b> • ${x.idea}... (${x.time})</span>
+          <div style="display:flex;gap:5px">
+            <button class="act sm" style="background:${x.pin?'var(--wr)':'#1f2937'};color:${x.pin?'#000':'#fff'}" onclick="togglePin(${x.id})">${x.pin?'مثبّت':'⭐ تثبيت'}</button>
             <button class="act grn sm" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(x.text)}')).then(()=>alert('✅ تم النسخ!'))">نسخ</button>
             <button class="act sm" style="background:var(--dn)" onclick="delItem(${x.id})">حذف</button>
           </div>
@@ -201,7 +265,7 @@ Execute the following request at an elite, production-ready standard:
         <div class="out-txt" style="max-height:110px;overflow:auto;font-size:.8rem">${x.text.replace(/</g,'&lt;')}</div>
       </div>
     `).join('');
-  }
+  };
   renderHist();
 })();
 </script>
