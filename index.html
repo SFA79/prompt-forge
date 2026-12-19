@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptForge Studio — مولد البرومبتات الاحترافي</title>
+<style>
+:root{--bg:#090d16;--cd:#111827;--bd:#1f2937;--pr:#6366f1;--ac:#10b981;--wr:#f59e0b;--dn:#ef4444;--tx:#f3f4f6;--mt:#9ca3af}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);min-height:100vh}
+header{background:var(--cd);border-bottom:1px solid var(--bd);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.bdg{background:#6366f122;color:#818cf8;border:1px solid var(--pr);padding:2px 8px;border-radius:12px;font-size:.75rem}
+main{max-width:960px;margin:18px auto;padding:0 12px}
+.box{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.cat{background:var(--bg);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem;transition:.2s}
+.cat.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);color:#fff;padding:11px;border-radius:9px;font-size:.92rem}
+textarea{min-height:85px;resize:vertical;line-height:1.6}
+button.act{background:var(--pr);color:#fff;border:0;padding:11px 18px;border-radius:9px;font-weight:700;cursor:pointer;flex:1;min-width:140px}
+button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}button.sm{padding:6px 10px;font-size:.8rem;flex:0;min-width:auto}
+.out-box{background:#060910;border:1px solid #2e3a52;border-radius:10px;padding:14px;margin-top:12px;position:relative}
+.out-txt{white-space:pre-wrap;font-family:monospace;font-size:.88rem;line-height:1.65;color:#e2e8f0;direction:ltr;text-align:left}
+.hist-item{background:var(--bg);border:1px solid var(--bd);border-right:4px solid var(--pr);border-radius:9px;padding:12px;margin-bottom:10px}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.82rem;color:var(--mt)}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ PromptForge Studio <span class="bdg">Auto-Save Engine</span></h1>
+  <span style="font-size:.82rem;color:var(--mt)">محفوظ محلياً في متصفحك 100%</span>
+</header>
+<main>
+  <div class="box">
+    <h3 style="margin:0 0 8px">1. اختر المجال أو التخصص المطلوب</h3>
+    <div class="cats" id="catList">
+      <button class="cat on" data-c="coding">💻 برمجة وتطوير</button>
+      <button class="cat" data-c="anime">🎨 أنمي ورسم AI</button>
+      <button class="cat" data-c="games">🎮 تطوير ألعاب</button>
+      <button class="cat" data-c="writing">✍️ كتابة وتسويق</button>
+      <button class="cat" data-c="design">🖌️ تصميم واجهات UI</button>
+      <button class="cat" data-c="business">📈 مشاريع وأفكار</button>
+      <button class="cat" data-c="custom">✨ شامل / مخصص</button>
+    </div>
+
+    <div class="row">
+      <select id="langOut" style="flex:1">
+        <option value="en">لغة البرومبت: الإنجليزية الاحترافية (الأقوى للـ AI)</option>
+        <option value="ar">لغة البرومبت: العربية الفصحى الدقيقة</option>
+      </select>
+      <select id="level" style="flex:1">
+        <option value="god">المستوى: خبير فائق العمق (Ultra-Detailed)</option>
+        <option value="pro">المستوى: احترافي منظم (Structured Pro)</option>
+      </select>
+    </div>
+
+    <div style="margin-top:10px">
+      <textarea id="idea" placeholder="اكتب فكرتك البسيطة هنا (مثلاً: موقع متجر إلكتروني، أو شخصية ساموراي سايبر بانك) — أو اتركه فارغاً واضغط (برومبت جديد) ليبتكر لك فكرة قوية تلقائياً!"></textarea>
+    </div>
+
+    <div class="row">
+      <button class="act" onclick="buildPrompt(false)">🚀 توليد برومبت لفكرتي</button>
+      <button class="act wrn" onclick="buildPrompt(true)">🎲 برومبت جديد (ابتكار تلقائي)</button>
+    </div>
+
+    <div id="resultWrap" class="out-box" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="color:var(--ac);font-weight:700;font-size:.85rem">✅ تم التوليد والحفظ تلقائياً في سجلك</span>
+        <button class="act grn sm" onclick="copyText('currentOut')">📋 نسخ البرومبت</button>
+      </div>
+      <div id="currentOut" class="out-txt"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">📚 سجل برومبتاتك المحفوظة (<span id="hCount">0</span>)</h3>
+      <button class="act sm" style="background:var(--dn)" onclick="clearHist()">مسح السجل</button>
+    </div>
+    <div id="histList"></div>
+  </div>
+</main>
+<script>
+(()=>{
+  const $=i=>document.getElementById(i);
+  let curCat='coding', hist=JSON.parse(localStorage.getItem('pf_prompts_v1')||'[]');
+
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.cat').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); curCat=b.dataset.c;
+  });
+
+  const IDEAS={
+    coding:['Build a high-speed browser-based audio synthesizer and WAV exporter in single-file HTML/JS','Create a secure client-side password vault with AES-256 encryption and zero external dependencies','Develop an interactive CSS Grid & Flexbox visual layout generator with instant code export'],
+    anime:['Cyberpunk samurai warrior standing on a neon-lit Tokyo rooftop in heavy rain, glowing katana, Makoto Shinkai and Studio Trigger style','Ancient desert sorcerer summoning golden geometric runes under a starry night sky, intricate anime key visual','Cozy floating sky-island alchemy shop at sunset, Ghibli inspired watercolor and cel-shaded lighting'],
+    games:['2D roguelike dungeon crawler mechanics with procedural room generation and synergy item system','Retro 16-bit space shooter boss fight state machine with bullet-hell patterns and screen shake','Cozy pixel-art potion crafting economy system with customer reputation and rare ingredients'],
+    writing:['High-converting landing page copy for a developer productivity SaaS tool using PAS framework','Viral 60-second YouTube Shorts script explaining a complex tech concept with strong hooks','Persuasive product launch announcement for an indie game dev tool on Reddit and Itch.io'],
+    design:['Ultra-clean dark mode analytics dashboard UI with glassmorphism cards and high contrast typography','Mobile-first fintech wallet interface focused on zero-friction transfers and clear visual hierarchy','Retro-futuristic synthwave control panel UI for a browser music production studio'],
+    business:['Micro-SaaS digital tool business model targeting indie creators with zero monthly server costs','Automated digital asset bundle strategy for maximizing conversion rates on marketplaces','Step-by-step 7-day launch blueprint for a solo developer releasing a paid utility tool'],
+    custom:['Comprehensive analytical breakdown and actionable execution roadmap for an innovative digital project','Multi-perspective expert brainstorming framework with edge-case stress testing and optimization']
+  };
+
+  const ROLES={
+    coding:'Principal Software Architect & Full-Stack Security Engineer',
+    anime:'Master Anime Art Director & Prompt Engineer for Midjourney v6 / SDXL',
+    games:'Lead Game Designer & Gameplay Systems Architect',
+    writing:'Senior Direct-Response Copywriter & Viral Content Strategist',
+    design:'Staff UI/UX Product Designer & Design Systems Specialist',
+    business:'Startup Strategist & Digital Product Monetization Expert',
+    custom:'World-Class Polymath Consultant & Systems Thinker'
+  };
+
+  window.buildPrompt=(randomMode)=>{
+    const lang=$('langOut').value, lvl=$('level').value;
+    let rawIdea=$('idea').value.trim();
+    if(randomMode||!rawIdea){
+      const pool=IDEAS[curCat];
+      rawIdea=pool[Math.floor(Math.random()*pool.length)];
+      if(randomMode)$('idea').value=rawIdea;
+    }
+
+    let prompt='';
+    if(curCat==='anime'){
+      prompt=lang==='en'
+        ? `/imagine prompt: ${rawIdea}, masterpiece, best quality, ultra-detailed anime key visual, dynamic camera angle, volumetric dramatic lighting, crisp lineart, rich color grading, intricate background details, trending on Pixiv and ArtStation --ar 16:9 --v 6.0 --stylize 750`
+        : `أنشئ صورة أنمي احترافية فائقة الدقة: ${rawIdea}، أسلوب استوديوهات الأنمي السينمائية، إضاءة درامية ساحرة، تفاصيل دقيقة جداً في الخلفية والملابس، ألوان غنية وتباين سينمائي، جودة 8K، بدون تشوهات.`;
+    }else if(lang==='en'){
+      prompt=`Act as a ${ROLES[curCat]}.
+
+### OBJECTIVE
+Execute the following request at an elite, production-ready standard:
+"${rawIdea}"
+
+### STRICT CONSTRAINTS & ARCHITECTURE
+1. Zero fluff, placeholders, or incomplete snippets — deliver 100% functional, ready-to-use output.
+2. Optimize for maximum performance, edge-case resilience, and clean modular structure.
+3. ${lvl==='god'?'Include advanced optimizations, security hardening, and pro-level techniques that outperform standard solutions.':'Keep the structure clear, well-organized, and immediately actionable.'}
+
+### OUTPUT FORMAT
+- Start directly with the core solution.
+- Use clear headings, bullet points, or clean single-file code blocks where applicable.
+- End with 3 high-impact pro tips to elevate the result further.`;
+    }else{
+      prompt=`تقمّص دور خبير عالمي في مجال (${ROLES[curCat]}).
+
+### الهدف المطلوب
+نفّذ الفكرة التالية بأعلى مستوى احترافي ممكن وجاهز للتطبيق الفوري:
+"${rawIdea}"
+
+### الشروط والمعايير الصارمة
+1. يُمنع الاختصار المخل أو ترك أجزاء ناقصة — قدّم حلاً كاملاً وعملياً 100%.
+2. ${lvl==='god'?'أضف تحسينات متقدمة، معالجة للأخطاء، وأفكاراً إبداعية تتفوق على الحلول التقليدية.':'نظّم الإجابة بشكل منطقي ومباشر وسهل التنفيذ.'}
+3. اعتمد لغة واضحة وعملية بعيدة عن الحشو.
+
+### صيغة المخرجات
+- ابدأ بالحل الأساسي مباشرة.
+- قسّم النتيجة إلى خطوات أو أقسام منظمة.
+- اختم بـ 3 نصائح احترافية لمضاعفة جودة النتيجة.`;
+    }
+
+    $('currentOut').textContent=prompt;
+    $('resultWrap').style.display='block';
+
+    hist.unshift({id:Date.now(),cat:curCat,idea:rawIdea.slice(0,60),text:prompt,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+    if(hist.length>50)hist.pop();
+    localStorage.setItem('pf_prompts_v1',JSON.stringify(hist));
+    renderHist();
+  };
+
+  window.copyText=(id)=>{
+    const txt=$(id).textContent;
+    navigator.clipboard.writeText(txt).then(()=>alert('✅ تم نسخ البرومبت بنجاح!'));
+  };
+
+  window.delItem=(id)=>{
+    hist=hist.filter(x=>x.id!==id);
+    localStorage.setItem('pf_prompts_v1',JSON.stringify(hist));
+    renderHist();
+  };
+
+  window.clearHist=()=>{
+    if(confirm('هل تريد مسح جميع البرومبتات المحفوظة؟')){
+      hist=[];localStorage.removeItem('pf_prompts_v1');renderHist();
+    }
+  };
+
+  function renderHist(){
+    $('hCount').textContent=hist.length;
+    if(!hist.length){$('histList').innerHTML='<p style="color:var(--mt);font-size:.88rem">لا توجد برومبتات محفوظة بعد. اضغط على (برومبت جديد) للبدء!</p>';return;}
+    $('histList').innerHTML=hist.map(x=>`
+      <div class="hist-item">
+        <div class="hist-head">
+          <span><b>#${x.cat.toUpperCase()}</b> • ${x.idea}... (${x.time})</span>
+          <div style="display:flex;gap:6px">
+            <button class="act grn sm" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(x.text)}')).then(()=>alert('✅ تم النسخ!'))">نسخ</button>
+            <button class="act sm" style="background:var(--dn)" onclick="delItem(${x.id})">حذف</button>
+          </div>
+        </div>
+        <div class="out-txt" style="max-height:110px;overflow:auto;font-size:.8rem">${x.text.replace(/</g,'&lt;')}</div>
+      </div>
+    `).join('');
+  }
+  renderHist();
+})();
+</script>
+</body>
+</html>
