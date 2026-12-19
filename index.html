@@ -147,16 +147,31 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
   };
   document.querySelectorAll('.mod').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
   const IDEAS={
-    coding:['Build a complete single-file browser audio synthesizer with multi-oscillator controls, waveform visualizer, and WAV export','Create an offline zero-knowledge AES-256 encrypted password vault web app with strength generator and JSON backup','Develop an interactive CSS Grid and Flexbox visual studio with live drag-and-drop preview and clean code export'],
-    images:['A sleek matte-black futuristic hypercar parked inside a red sandstone desert canyon at twilight, glowing crimson LED lights','A majestic floating medieval stone castle perched on a sky island with glowing turquoise crystal waterfalls and sunset clouds','A legendary enchanted runic crystal greatsword embedded in an ancient mossy stone altar inside a sunlit ruined temple'],
-    anime:['A lone cyberpunk samurai warrior standing on a rain-slicked neon Tokyo skyscraper rooftop at night, holding a glowing cyan energy katana','An ancient desert celestial sorcerer summoning intricate glowing golden geometric magic circles under a starry night sky','A cozy floating sky-island alchemy potion shop at golden sunset with warm glowing lanterns and flying airships'],
-    games:['A complete 2D top-down roguelike dungeon crawler engine in HTML5 Canvas with procedural room generation and enemy AI','A retro 16-bit arcade space shooter boss battle system with multi-phase bullet-hell patterns and screen shake','A cozy pixel-art alchemy potion crafting and shop management game with ingredient mixing and customer orders'],
-    writing:['A high-converting SaaS landing page copy using the Problem-Agitate-Solution framework with irresistible headlines and FAQ','A viral 60-second tech explainer video script with a 3-second hook, fast visual pacing, and strong call-to-action'],
-    design:['An ultra-clean dark-mode SaaS analytics dashboard UI featuring glassmorphism cards, interactive charts, and high contrast','A mobile-first fintech digital wallet interface designed for zero-friction transfers and clear visual hierarchy'],
-    business:['A complete Micro-SaaS digital utility business blueprint targeting indie creators with zero recurring server costs','A step-by-step 14-day product launch and organic traffic growth system for solo software creators']
+    coding:[
+      'Build a single-file browser audio synthesizer using Web Audio API with 3 oscillators (Sine, Square, Sawtooth, Triangle), frequency sliders, gain controls, live Canvas oscilloscope visualizer, Start/Stop buttons, and offline WAV file recorder/exporter',
+      'Build an offline AES-256 encrypted password & secret vault in single-file HTML/CSS/JS using Web Crypto API with password generator, copy-to-clipboard button, search filter, and JSON export/import',
+      'Build a responsive CSS Grid & Flexbox visual layout builder in single-file HTML/CSS/JS with live interactive preview, column/gap sliders, preset templates, and 1-click clean HTML/CSS code exporter'
+    ],
+    images:[
+      'A sleek matte-black futuristic hypercar parked inside a dramatic red sandstone desert canyon at twilight, glowing crimson LED light bars, volumetric dust particles',
+      'A majestic floating medieval stone castle perched on a lush sky island with glowing turquoise crystal waterfalls and golden sunset clouds',
+      'A legendary enchanted runic crystal greatsword embedded in an ancient moss-covered stone altar inside a sunlit ruined temple'
+    ],
+    anime:[
+      'A lone cyberpunk samurai warrior standing on a rain-slicked neon Tokyo skyscraper rooftop at night, holding a glowing cyan energy katana',
+      'An ancient desert celestial sorcerer summoning intricate glowing golden geometric magic circles under a starry night sky',
+      'A cozy floating sky-island alchemy potion shop at golden sunset with warm glowing lanterns and flying airships'
+    ],
+    games:[
+      'Build a complete 2D top-down roguelike dungeon crawler in single-file HTML5 Canvas with procedural room generation, virtual touch joystick for mobile, WASD controls, enemy AI, health bar, and score counter',
+      'Build a retro 16-bit arcade space shooter in single-file HTML5 Canvas with touch/mouse drag movement, auto-fire lasers, multi-phase boss fight, screen shake, and high-score storage'
+    ],
+    writing:['High-converting SaaS landing page copy using PAS framework with hero headline, 3 benefit cards, social proof, pricing table, and FAQ','Viral 60-second tech explainer script with 3-second hook, visual cues, and strong call-to-action'],
+    design:['Ultra-clean dark-mode analytics dashboard UI with glassmorphism cards, responsive grid, and SVG charts','Mobile-first fintech wallet interface with zero-friction transfer flow and clear visual hierarchy'],
+    business:['Complete Micro-SaaS digital utility business blueprint with zero recurring server costs and bundle pricing','Step-by-step 14-day product launch and organic traffic growth system for solo creators']
   };
     const IMG_STYLES={
-    photo:'ultra-realistic commercial photography, 35mm lens f/1.4, dramatic natural rim lighting, cinematic color grading, photorealistic, 8k, sharp focus',
+    photo:'ultra-realistic commercial photography, 35mm prime lens f/1.4, dramatic natural rim lighting, cinematic color grading, photorealistic, 8k, sharp focus',
     '3d':'stylized 3D isometric game asset, Blender Cycles render, soft global illumination, ambient occlusion, rich PBR materials, clean dark background, 8k',
     pixel:'authentic 16-bit pixel art masterpiece, razor-sharp pixel edges, cohesive retro palette, manual dithering, clean silhouette, dark background, zero blur',
     logo:'minimalist modern vector esports and tech logo, bold geometric symmetry, clean flat shading, high contrast, centered on dark background, crisp edges',
@@ -164,8 +179,8 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
   };
   window.updateMeter=(txt,isRaw)=>{
     if(!$('meterLabel'))return;
-    let sc=isRaw?Math.min(100,txt.trim().split(/\s+/).filter(Boolean).length*12+(txt.length>25?20:0)):98;
-    $('meterLabel').textContent=isRaw?(sc>=80?'⚡ قوة الفكرة ممتازة وجاهزة للتوليد':sc>=40?'⚡ جيدة — أضف تفاصيل أكثر':'⚡ قصيرة — اكتب وصفاً أو اضغط برومبت جديد'):'🏆 Mega-Prompt تنفيذي عملاق جاهز للصق المباشر (98%)';
+    let sc=isRaw?Math.min(100,txt.trim().split(/\s+/).filter(Boolean).length*12+(txt.length>25?20:0)):100;
+    $('meterLabel').textContent=isRaw?(sc>=80?'⚡ قوة الفكرة ممتازة':sc>=40?'⚡ جيدة — أضف تفاصيل أكثر':'⚡ قصيرة — اكتب وصفاً أو اضغط برومبت جديد'):'🏆 Mega-Prompt هندسي شامل ومحصّن ضد الأخطاء (100%)';
     $('meterPct').textContent=sc+'%';$('meterFill').style.width=sc+'%';
     $('meterFill').style.background=sc>=75?'var(--ac)':sc>=40?'var(--wr)':'var(--dn)';
   };
@@ -187,11 +202,19 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
       const ex=mods.includes('vars')?'\nGenerate 3 distinct variations with different dynamic poses and lighting.':'';
       pr=lang==='en'?`Generate a studio-grade anime key visual illustration:\n\nSCENE: ${raw}\n\nART DIRECTION: Makoto Shinkai and Studio Trigger style, crisp lineart, vibrant cel-shaded lighting, volumetric rays, dynamic camera, 8k masterpiece, zero flaws.${ex}`:`أنشئ رسمة أنمي احترافية بمستوى الاستوديوهات:\n\nالمشهد: ${raw}\n\nالإخراج: خطوط حادة، إضاءة درامية متوهجة، خلفية غنية، جودة 8K.${ex}`;
     }else if(lang==='en'){
-      const rl=['Deliver 100% functional, complete output with ZERO placeholders or TODOs.',mods.includes('cot')?'Architect the logic and edge cases step-by-step internally first.':'',mods.includes('nofluff')?'ZERO greetings or filler — start immediately with the deliverable.':'',mods.includes('vars')?'Provide 3 complete variations ranked from MVP to Pro.':'',mods.includes('edge')?'Handle all edge cases, responsiveness, and security proactively.':'',lvl==='god'?'Apply senior-level optimizations and modern dark UI polish.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
-      pr=`You are a ${getRole()}. Directly build and deliver the complete, production-ready solution for:\n\n### PROJECT SPECIFICATION\n"${raw}"\n\n### TECHNICAL ARCHITECTURE\n${rl}\n\n### OUTPUT FORMAT\n- Start immediately with the complete working deliverable.`;
+      const isCode=(curCat==='coding'||curCat==='games'||curCat==='design');
+      const codeSpecs=isCode?`\n### MANDATORY UI, RESPONSIVENESS & CODE RULES\n1. MOBILE-FIRST RESPONSIVE LAYOUT: Use \`box-sizing: border-box\`, \`max-width: 100%\`, \`overflow-x: hidden\`, and CSS Grid/Flexbox with \`@media (max-width: 768px)\` stacking so NOTHING ever clips, overflows, or cuts off on narrow smartphone screens.\n2. ZERO EXTERNAL DEPENDENCIES: Write 100% self-contained vanilla HTML5, CSS3, and JavaScript inside ONE single file. Do NOT rely on external CDNs that fail offline.\n3. FULL FUNCTIONAL WIRING: Every single button, slider, canvas animation, audio context (resumed cleanly on user click), and file export must be 100% coded and working — ZERO placeholders or \`// TODO\` comments.\n4. RAW CODE ONLY: Output ONLY the raw valid HTML starting strictly with \`<!DOCTYPE html>\` and ending strictly with \`</html>\`. Do NOT wrap in markdown quotes or add any text outside the HTML.`:'';
+      const modRules=[
+        mods.includes('cot')?'- INTERNAL ARCHITECTURE: Plan all state variables, DOM bindings, and edge cases internally before writing output.':'',
+        mods.includes('nofluff')?'- ZERO FILLER: Do NOT write greetings, explanations, or post-script notes.':'',
+        mods.includes('vars')?'- MULTI-VARIATION: Include 3 built-in selectable themes/presets directly inside the solution.':'',
+        mods.includes('edge')?'- ERROR & EDGE-CASE GUARD: Handle null states, browser permissions, and resize events gracefully.':''
+      ].filter(Boolean).join('\n');
+      pr=`You are a ${getRole()}. Build and deliver the complete, bug-free, production-ready solution for the following detailed project specification:\n\n### DETAILED PROJECT SPECIFICATION\n"${raw}"\n${codeSpecs}\n\n### QUALITY & EXECUTION CONSTRAINTS\n${modRules}\n- Ensure high-contrast modern dark UI (#0b0f19 background, #131a2a cards, crisp typography) with comfortable touch targets (min 44px height) for mobile and desktop.`;
     }else{
-      const rl=['قدّم حلاً كاملاً بنسبة 100% بدون اختصار أو أجزاء ناقصة.',mods.includes('cot')?'صمّم البنية المنطقية والحالات الاستثنائية بدقة قبل الكتابة.':'',mods.includes('nofluff')?'بدون أي مقدمات أو حشو — ابدأ بالحل التنفيذي فوراً.':'',mods.includes('vars')?'قدّم 3 بدائل متكاملة من السريع إلى المتقدم.':'',mods.includes('edge')?'عالج جميع الأخطاء وتوافق الجوال والحماية بدقة.':'',lvl==='god'?'أضف تحسينات أداء وتصميماً عصرياً متكاملاً.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
-      pr=`تقمّص دور (${getRole()}). نفّذ مباشرة الحل الكامل والجاهز للعمل للمشروع التالي:\n\n### مواصفات المشروع\n"${raw}"\n\n### المعايير الهندسية\n${rl}\n\n### صيغة التسليم\n- ابدأ مباشرة بتسليم العمل الكامل.`;
+      const isCode=(curCat==='coding'||curCat==='games'||curCat==='design');
+      const codeSpecs=isCode?`\n### قواعد البرمجة والتجاوب الصارمة (مهم جداً)\n1. التجاوب الكامل مع شاشة الجوال: استخدم \`box-sizing: border-box\` و \`overflow-x: hidden\` وتصميم عمودي مرن على الشاشات الصغيرة (\`@media (max-width: 768px)\`) حتى لا ينقص أو يخرج أي عنصر خارج شاشة الجوال إطلاقاً.\n2. ملف واحد مستقل 100%: اكتب الكود كاملاً بلغة HTML5 و CSS3 و JavaScript في ملف واحد يعمل بدون إنترنت وبدون مكتبات خارجية قد تتعطل.\n3. تفعيل جميع الأزرار والوظائف بالكامل: برمج كل زر وشريط تمرير ورسم بياني وتصدير ملفات بشكل فعلي 100% بدون أي اختصار أو أجزاء ناقصة.\n4. الكود الصافي فقط: ابدأ الرد مباشرة بـ \`<!DOCTYPE html>\` واختمه بـ \`</html>\` بدون كتابة أي نص أو رموز خارج الكود.`:'';
+      pr=`تقمّص دور (${getRole()}). ابْنِ وسلّم الحل الكامل والخالي تماماً من الأخطاء للمشروع المفصل التالي:\n\n### المواصفات التفصيلية للمشروع\n"${raw}"\n${codeSpecs}\n\n### معايير الجودة والتسليم\n- اعتمد تصميماً عصرياً داكناً عالي التباين وأزراراً واضحة سهلة اللمس على الجوال والحاسب.\n- ابدأ التسليم فوراً بدون أي مقدمات أو حشو.`;
     }
     if($('chainWrap'))$('chainWrap').style.display='none';
     $('currentOut').textContent=pr;$('resultWrap').style.display='block';
@@ -201,13 +224,13 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
     const lang=$('langOut').value;let raw=$('idea').value.trim();
     if(!raw){const pool=IDEAS[curCat]||IDEAS.coding;raw=pool[Math.floor(Math.random()*pool.length)];$('idea').value=raw;}
     const r=getRole(),steps=lang==='en'?[
-      {t:'Step 1: System Architecture',p:`Act as a ${r}. Directly output the complete technical architecture, user flow, and edge-case checklist for: "${raw}". Skip all filler.`},
-      {t:'Step 2: Full Production Build',p:`Act as a ${r}. Based on the architecture for "${raw}", deliver the COMPLETE, 100% functional, production-ready implementation with zero placeholders.`},
-      {t:'Step 3: Security & Pro Polish',p:`Act as a ${r}. Audit "${raw}" and deliver the upgraded version with elite performance optimizations, security hardening, and UI polish.`}
+      {t:'Step 1: Full System Blueprint',p:`Act as a ${r}. Directly output the complete technical architecture, UI layout grid (desktop + mobile), state variables, and edge-case checklist for: "${raw}". Skip all filler.`},
+      {t:'Step 2: Complete Single-File Production Code',p:`Act as a ${r}. Based on the architecture for "${raw}", output ONLY the raw, 100% functional single-file HTML/CSS/JS code starting with <!DOCTYPE html> and ending with </html>. Ensure 100% mobile responsiveness (no horizontal overflow), dark UI, and zero placeholders.`},
+      {t:'Step 3: Bug Audit & Pro Upgrade',p:`Act as a ${r}. Audit the code for "${raw}" to fix any mobile clipping, audio/canvas bugs, or missing handlers, and output the complete upgraded single-file HTML code directly.`}
     ]:[
-      {t:'الخطوة 1: المعمارية وخطة البناء',p:`تقمّص دور (${r}). اكتب مباشرة البنية التقنية الكاملة والمكونات الأساسية لمشروع: "${raw}" بدون مقدمات.`},
-      {t:'الخطوة 2: التنفيذ الكامل',p:`تقمّص دور (${r}). نفّذ وسلم المشروع الكامل والجاهز للعمل بنسبة 100% لمشروع "${raw}" بدون أي اختصار.`},
-      {t:'الخطوة 3: التحسين والحماية',p:`تقمّص دور (${r}). راجع مشروع "${raw}" وسلم النسخة المطورة بأقوى تحسينات الأداء والحماية.`}
+      {t:'الخطوة 1: المعمارية وخطة البناء',p:`تقمّص دور (${r}). اكتب مباشرة البنية التقنية الكاملة وتخطيط واجهة الجوال والحاسب لمشروع: "${raw}" بدون مقدمات.`},
+      {t:'الخطوة 2: الكود الكامل الجاهز للتشغيل',p:`تقمّص دور (${r}). اكتب الكود الكامل في ملف HTML واحد يبدأ بـ <!DOCTYPE html> وينتهي بـ </html> لمشروع "${raw}" بتجاوب كامل مع الجوال وبدون أي نص خارج الكود.`},
+      {t:'الخطوة 3: فحص الأخطاء والتطوير النهائي',p:`تقمّص دور (${r}). افحص كود مشروع "${raw}" وأصلح أي مشكلة في العرض على الجوال أو عمل الأزرار، وسلم الكود النهائي الكامل.`}
     ];
     $('resultWrap').style.display='none';$('chainWrap').style.display='block';
     $('chainWrap').innerHTML=steps.map(s=>`<div class="chain-step"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px"><b style="color:var(--wr);font-size:.88rem">🔗 ${s.t}</b><div style="display:flex;gap:5px"><button class="act grn sm" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(s.p)}')).then(()=>alert('✅ تم النسخ!'))">نسخ</button><button class="act sm" style="background:#3b82f6" onclick="launchDuck(decodeURIComponent('${encodeURIComponent(s.p)}'))">🦆 Duck.ai</button></div></div><div class="out-txt">${s.p.replace(/</g,'&lt;')}</div></div>`).join('');
