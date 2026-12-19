@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PromptForge Studio v2.5 — مولد البرومبتات الاحترافي</title>
+<title>PromptForge Studio v3.0 — مولد البرومبتات المتكامل</title>
 <style>
 :root{--bg:#090d16;--cd:#111827;--bd:#1f2937;--pr:#6366f1;--ac:#10b981;--wr:#f59e0b;--dn:#ef4444;--tx:#f3f4f6;--mt:#9ca3af}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;background:var(--bg);color:var(--tx);min-height:100vh}
 header{background:var(--cd);border-bottom:1px solid var(--bd);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 header h1{margin:0;font-size:1.15rem;display:flex;align-items:center;gap:8px}
-.bdg{background:#10b98122;color:var(--ac);border:1px solid var(--ac);padding:2px 8px;border-radius:12px;font-size:.75rem}
+.bdg{background:#6366f122;color:#818cf8;border:1px solid var(--pr);padding:2px 8px;border-radius:12px;font-size:.75rem}
 main{max-width:960px;margin:18px auto;padding:0 12px}
 .box{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
 .cats,.mods{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -22,8 +22,12 @@ input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd)
 textarea{min-height:85px;resize:vertical;line-height:1.6}
 button.act{background:var(--pr);color:#fff;border:0;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer;flex:1;min-width:130px}
 button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}button.sm{padding:6px 10px;font-size:.8rem;flex:0;min-width:auto}
+.meter-wrap{background:#060910;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin-top:8px}
+.meter-bar{height:7px;background:#1f2937;border-radius:6px;overflow:hidden;margin-top:6px}
+.meter-fill{height:100%;width:0%;background:var(--dn);transition:.3s}
 .out-box{background:#060910;border:1px solid #2e3a52;border-radius:10px;padding:14px;margin-top:12px}
 .out-txt{white-space:pre-wrap;font-family:monospace;font-size:.86rem;line-height:1.65;color:#e2e8f0;direction:ltr;text-align:left}
+.chain-step{background:#0b1120;border:1px solid #263248;border-right:4px solid var(--wr);border-radius:9px;padding:12px;margin-top:10px}
 .hist-item{background:var(--bg);border:1px solid var(--bd);border-right:4px solid var(--pr);border-radius:9px;padding:12px;margin-bottom:10px}
 .hist-item.pinned{border-right-color:var(--wr);background:#161b29}
 .hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.82rem;color:var(--mt);gap:6px;flex-wrap:wrap}
@@ -31,38 +35,32 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
 </head>
 <body>
 <header>
-  <h1>⚡ PromptForge Studio <span class="bdg">v2.5 Pro</span></h1>
+  <h1>⚡ PromptForge Studio <span class="bdg">v3.0 Ultimate</span></h1>
   <div style="display:flex;gap:6px">
-    <button class="act sm" style="background:#1f2937" onclick="exportBackup()">⬇️ تصدير نسخة</button>
+    <button class="act sm" style="background:#1f2937" onclick="exportBackup()">⬇️ تصدير</button>
     <button class="act sm" style="background:#1f2937" onclick="$('impFile').click()">⬆️ استيراد</button>
     <input type="file" id="impFile" accept=".json" hidden onchange="importBackup(event)">
   </div>
 </header>
 <main>
   <div class="box">
-    <h3 style="margin:0 0 8px">1. اختر المجال أو التخصص</h3>
-    <div class="cats" id="catList">
-      <button class="cat on" data-c="coding">💻 برمجة وتطوير</button>
-      <button class="cat" data-c="images">🖼️ برومبت صور (واقعي / 3D)</button>
-      <button class="cat" data-c="anime">🎨 أنمي ورسم AI</button>
-      <button class="cat" data-c="games">🎮 تطوير ألعاب</button>
-      <button class="cat" data-c="writing">✍️ كتابة وتسويق</button>
-      <button class="cat" data-c="design">🖌️ تصميم واجهات UI</button>
-      <button class="cat" data-c="business">📈 مشاريع وأفكار</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <h3 style="margin:0">1. اختر التخصص أو أضف تخصصك الخاص</h3>
+      <button class="act sm" style="background:#10b98122;color:var(--ac);border:1px solid var(--ac)" onclick="addCustomCat()">➕ تخصص جديد</button>
     </div>
+    <div class="cats" id="catList"></div>
 
     <div id="imgStyleRow" style="display:none;margin:10px 0">
-      <label style="font-size:.85rem;color:var(--ac);display:block;margin-bottom:6px;font-weight:700">✨ اختر نمط الصورة المطلوب:</label>
       <select id="imgStyle">
         <option value="photo">📸 تصوير واقعي سينمائي (Photorealistic 8K)</option>
-        <option value="3d">🧊 مجسم ثلاثي الأبعاد للألعاب (3D Isometric / Blender)</option>
-        <option value="pixel">👾 فن البكسل للألعاب (Crisp Pixel Art Sprite)</option>
-        <option value="logo">🛡️ شعار وهوية بصرية (Minimalist Vector Logo)</option>
-        <option value="fantasy">🌌 فن خيالي رقمي (Epic Digital Concept Art)</option>
+        <option value="3d">🧊 مجسم ثلاثي الأبعاد للألعاب (3D Isometric)</option>
+        <option value="pixel">👾 فن البكسل للألعاب (Pixel Art Sprite)</option>
+        <option value="logo">🛡️ شعار وهوية بصرية (Vector Logo)</option>
+        <option value="fantasy">🌌 فن خيالي رقمي (Concept Art)</option>
       </select>
     </div>
 
-    <h4 style="margin:12px 0 6px;font-size:.88rem;color:var(--mt)">2. مُعدّلات الأسلوب الذكية:</h4>
+    <h4 style="margin:10px 0 6px;font-size:.86rem;color:var(--mt)">2. مُعدّلات الأسلوب الذكية:</h4>
     <div class="mods" id="modList">
       <button class="mod on" data-m="cot">🧠 تفكير عميق خطوة بخطوة</button>
       <button class="mod on" data-m="nofluff">⚡ بدون مقدمات وحشو</button>
@@ -82,12 +80,20 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
     </div>
 
     <div style="margin-top:10px">
-      <textarea id="idea" placeholder="اكتب وصف الصورة أو فكرتك هنا — أو اتركه فارغاً واضغط (برومبت جديد) ليبتكر لك وصفاً احترافياً جاهزاً!"></textarea>
+      <textarea id="idea" oninput="updateMeter(this.value,true)" placeholder="اكتب فكرتك هنا — أو اتركه فارغاً واضغط (برومبت جديد) أو (سلسلة 3 برومبتات)!"></textarea>
+      <div class="meter-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem">
+          <span id="meterLabel" style="color:var(--mt)">⚡ مؤشر قوة الفكرة: اكتب فكرة أو ولّد برومبتاً</span>
+          <b id="meterPct" style="color:var(--wr)">0%</b>
+        </div>
+        <div class="meter-bar"><div id="meterFill" class="meter-fill"></div></div>
+      </div>
     </div>
 
     <div class="row">
-      <button class="act" onclick="buildPrompt(false)">🚀 توليد برومبت لفكرتي</button>
-      <button class="act wrn" onclick="buildPrompt(true)">🎲 برومبت جديد (ابتكار تلقائي)</button>
+      <button class="act" onclick="buildPrompt(false)">🚀 توليد برومبت</button>
+      <button class="act wrn" onclick="buildPrompt(true)">🎲 برومبت جديد</button>
+      <button class="act" style="background:#8b5cf6" onclick="buildChain()">🔗 سلسلة 3 برومبتات</button>
     </div>
 
     <div id="resultWrap" class="out-box" style="display:none">
@@ -95,11 +101,13 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
         <span style="color:var(--ac);font-weight:700;font-size:.85rem">✅ تم التوليد والحفظ تلقائياً</span>
         <div style="display:flex;gap:6px">
           <button class="act grn sm" onclick="copyText('currentOut')">📋 نسخ</button>
-          <button class="act sm" style="background:#3b82f6" onclick="launchDuck()">🦆 نسخ وفتح Duck.ai</button>
+          <button class="act sm" style="background:#3b82f6" onclick="launchDuck($('currentOut').textContent)">🦆 نسخ وفتح Duck.ai</button>
         </div>
       </div>
       <div id="currentOut" class="out-txt"></div>
     </div>
+
+    <div id="chainWrap" style="display:none"></div>
   </div>
 
   <div class="box">
@@ -117,53 +125,91 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
 <script>
 (()=>{
   window.$=i=>document.getElementById(i);
-  let curCat='coding',onlyFav=false,hist=JSON.parse(localStorage.getItem('pf_prompts_v1')||'[]');
-  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('on'));b.classList.add('on');curCat=b.dataset.c;$('imgStyleRow').style.display=curCat==='images'?'block':'none'});
+  let curCat='coding',onlyFav=false,hist=JSON.parse(localStorage.getItem('pf_prompts_v1')||'[]'),customCats=JSON.parse(localStorage.getItem('pf_custom_cats')||'[]');
+  const BASE_CATS=[
+    {id:'coding',name:'💻 برمجة وتطوير',role:'Principal Software Architect'},
+    {id:'images',name:'🖼️ برومبت صور',role:'Master Visual Prompt Engineer'},
+    {id:'anime',name:'🎨 أنمي ورسم AI',role:'Master Anime Art Director'},
+    {id:'games',name:'🎮 تطوير ألعاب',role:'Lead Game Designer'},
+    {id:'writing',name:'✍️ كتابة وتسويق',role:'Senior Copywriter'},
+    {id:'design',name:'🖌️ تصميم واجهات',role:'Staff UI/UX Designer'},
+    {id:'business',name:'📈 مشاريع وأفكار',role:'Startup Strategist'}
+  ];
+  function renderCats(){$('catList').innerHTML=[...BASE_CATS,...customCats].map(c=>`<button class="cat ${c.id===curCat?'on':''}" onclick="selectCat('${c.id}')">${c.name}</button>`).join('');}
+  window.selectCat=id=>{curCat=id;renderCats();$('imgStyleRow').style.display=curCat==='images'?'block':'none';};
+  window.addCustomCat=()=>{
+    const name=prompt('اكتب اسم التخصص الجديد:');if(!name||!name.trim())return;
+    const role=prompt('اكتب دور الخبير (اختياري):')||`Expert in ${name.trim()}`;
+    const id='cust_'+Date.now();customCats.push({id,name:name.trim(),role:role.trim()});
+    localStorage.setItem('pf_custom_cats',JSON.stringify(customCats));curCat=id;renderCats();
+  };
   document.querySelectorAll('.mod').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
   const IDEAS={
-    coding:['Build a fast browser audio synthesizer and WAV exporter in single-file HTML/JS','Create a secure client-side password vault with AES-256 encryption','Develop an interactive CSS Grid and Flexbox visual generator with instant code export'],
-    images:['Sleek matte-black futuristic hypercar in a red desert canyon at twilight, glowing LED lights','Floating medieval stone castle on a sky island with glowing crystal waterfalls and pine trees','Legendary enchanted crystal sword resting on an ancient mossy altar in a sunlit forest ruin'],
-    anime:['Cyberpunk samurai warrior on a neon Tokyo rooftop in heavy rain, glowing katana, Makoto Shinkai style','Ancient desert sorcerer summoning golden geometric runes under a starry night sky, anime key visual','Cozy floating sky-island alchemy shop at sunset, Ghibli inspired watercolor lighting'],
-    games:['2D roguelike dungeon crawler mechanics with procedural room generation and item synergies','Retro 16-bit space shooter boss fight state machine with bullet-hell patterns','Cozy pixel-art potion crafting economy system with customer reputation'],
-    writing:['High-converting landing page copy for a developer SaaS tool using PAS framework','Viral 60-second YouTube Shorts script explaining a tech concept with strong hooks','Persuasive product launch post for an indie game dev tool on Reddit and Itch.io'],
-    design:['Ultra-clean dark mode analytics dashboard UI with glassmorphism cards','Mobile-first fintech wallet interface focused on zero-friction transfers','Retro-futuristic synthwave control panel UI for a browser music studio'],
-    business:['Micro-SaaS digital tool business model targeting indie creators with zero server costs','Automated digital asset bundle strategy for maximizing conversion rates','Step-by-step 7-day launch blueprint for a solo developer releasing a paid tool']
+    coding:['Build a browser audio synthesizer and WAV exporter in single-file HTML/JS','Create a client-side password vault with AES-256 encryption'],
+    images:['Sleek matte-black futuristic hypercar in a red desert canyon at twilight','Floating medieval stone castle on a sky island with crystal waterfalls'],
+    anime:['Cyberpunk samurai warrior on a neon Tokyo rooftop in heavy rain, glowing katana','Ancient desert sorcerer summoning golden geometric runes under starry sky'],
+    games:['2D roguelike dungeon crawler with procedural room generation','Retro 16-bit space shooter boss fight state machine with bullet-hell'],
+    writing:['High-converting landing page copy for a developer SaaS tool','Viral 60-second YouTube Shorts script explaining a tech concept'],
+    design:['Ultra-clean dark mode analytics dashboard UI with glassmorphism','Mobile-first fintech wallet interface focused on zero-friction transfers'],
+    business:['Micro-SaaS digital tool business model with zero monthly server costs','Step-by-step 7-day launch blueprint for a paid indie developer tool']
   };
   const IMG_STYLES={
-    photo:'ultra-realistic commercial photography, 35mm lens, dramatic natural rim lighting, rich textures, photorealistic, 8k, sharp focus',
-    '3d':'stylized 3D isometric game asset, Blender Cycles render, soft global illumination, ambient occlusion, clean dark background, 8k',
-    pixel:'authentic 16-bit pixel art game sprite, crisp pixel edges, limited retro palette, clean dithering, solid dark background',
-    logo:'minimalist modern vector logo, bold geometric shapes, clean flat shading, high contrast, centered on dark background',
-    fantasy:'epic digital concept art painting, dramatic volumetric god rays, intricate environment, ArtStation trending masterpiece'
+    photo:'ultra-realistic photography, 35mm lens, dramatic rim lighting, photorealistic, 8k',
+    '3d':'stylized 3D isometric game asset, Blender Cycles render, soft lighting, 8k',
+    pixel:'authentic 16-bit pixel art sprite, crisp pixel edges, retro palette, clean dithering',
+    logo:'minimalist modern vector logo, bold geometric shapes, high contrast, dark background',
+    fantasy:'epic digital concept art painting, volumetric god rays, ArtStation masterpiece'
   };
-  const ROLES={coding:'Principal Software Architect',games:'Lead Game Designer',writing:'Senior Direct-Response Copywriter',design:'Staff UI/UX Product Designer',business:'Startup & Monetization Strategist'};
-  window.buildPrompt=(rnd)=>{
+  window.updateMeter=(txt,isRaw)=>{
+    let sc=isRaw?Math.min(100,txt.trim().split(/\s+/).filter(Boolean).length*12+(txt.length>25?20:0)):95;
+    $('meterLabel').textContent=isRaw?(sc>=80?'⚡ قوة الفكرة ممتازة':sc>=40?'⚡ جيدة — أضف تفاصيل أكثر':'⚡ قصيرة — اكتب وصفاً أو اضغط برومبت جديد'):'🏆 جودة البرومبت المُولَّد: احترافي متكامل';
+    $('meterPct').textContent=sc+'%';$('meterFill').style.width=sc+'%';
+    $('meterFill').style.background=sc>=75?'var(--ac)':sc>=40?'var(--wr)':'var(--dn)';
+  };
+  function getRole(){return ([...BASE_CATS,...customCats].find(x=>x.id===curCat)||BASE_CATS[0]).role;}
+    window.buildPrompt=(rnd)=>{
     const lang=$('langOut').value,lvl=$('level').value,mods=[...document.querySelectorAll('.mod.on')].map(x=>x.dataset.m);
     let raw=$('idea').value.trim();
-    if(rnd||!raw){const p=IDEAS[curCat];raw=p[Math.floor(Math.random()*p.length)];if(rnd)$('idea').value=raw;}
+    if(rnd||!raw){const p=IDEAS[curCat]||IDEAS.coding;raw=p[Math.floor(Math.random()*p.length)];if(rnd)$('idea').value=raw;}
     let pr='';
     if(curCat==='images'){
-      const st=$('imgStyle').value,ex=mods.includes('vars')?' (Generate 3 distinct camera angles and lighting variations)':'';
-      pr=lang==='en'?`${raw}, ${IMG_STYLES[st]}, masterpiece, best quality, highly detailed${ex}`:`أنشئ صورة احترافية فائقة الدقة: ${raw}، بأسلوب (${$('imgStyle').options[$('imgStyle').selectedIndex].text})، إضاءة سينمائية، تفاصيل دقيقة، جودة 8K${mods.includes('vars')?' (قدّم 3 تنويعات مختلفة للإضاءة وزاوية التصوير)':''}.`;
+      const st=$('imgStyle').value,ex=mods.includes('vars')?' (3 distinct variations)':'';
+      pr=lang==='en'?`${raw}, ${IMG_STYLES[st]}, masterpiece, best quality${ex}`:`أنشئ صورة فائقة الدقة: ${raw}، بأسلوب (${$('imgStyle').options[$('imgStyle').selectedIndex].text})، جودة 8K${ex}.`;
     }else if(curCat==='anime'){
-      const ex=mods.includes('vars')?' (Provide 3 distinct lighting variations)':'';
-      pr=lang==='en'?`/imagine prompt: ${raw}, masterpiece, best quality, ultra-detailed anime key visual, dynamic camera, volumetric lighting, crisp lineart --ar 16:9 --v 6.0${ex}`:`أنشئ صورة أنمي احترافية: ${raw}، أسلوب استوديوهات الأنمي السينمائية، إضاءة درامية، تفاصيل دقيقة، جودة 8K${mods.includes('vars')?' (قدّم 3 تنويعات مختلفة)':''}.`;
+      const ex=mods.includes('vars')?' (3 lighting variations)':'';
+      pr=lang==='en'?`/imagine prompt: ${raw}, masterpiece, ultra-detailed anime key visual, volumetric lighting --ar 16:9 --v 6.0${ex}`:`أنشئ صورة أنمي احترافية: ${raw}، إضاءة درامية، جودة 8K${ex}.`;
     }else if(lang==='en'){
-      const rl=['Deliver 100% functional, complete output with zero placeholders.',mods.includes('cot')?'Think step-by-step internally before generating the final answer.':'',mods.includes('nofluff')?'ZERO conversational filler — start directly with the core output.':'',mods.includes('vars')?'Provide 3 distinct creative variations.':'',mods.includes('edge')?'Handle edge cases, security flaws, and performance proactively.':'',lvl==='god'?'Apply elite-level optimizations.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
-      pr=`Act as a ${ROLES[curCat]}.\n\n### OBJECTIVE\nExecute at an elite standard:\n"${raw}"\n\n### CONSTRAINTS\n${rl}\n\n### FORMAT\n- Use clean headings or complete single-file code blocks.\n- End with 3 actionable pro tips.`;
+      const rl=['Deliver 100% complete output with zero placeholders.',mods.includes('cot')?'Think step-by-step internally first.':'',mods.includes('nofluff')?'ZERO filler — start directly with output.':'',mods.includes('vars')?'Provide 3 creative variations.':'',mods.includes('edge')?'Handle edge cases and security proactively.':'',lvl==='god'?'Apply elite optimizations.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
+      pr=`Act as a ${getRole()}.\n\n### OBJECTIVE\n"${raw}"\n\n### CONSTRAINTS\n${rl}\n\n### FORMAT\n- Clean structured output + 3 pro tips.`;
     }else{
-      const rl=['قدّم حلاً كاملاً وعملياً 100% بدون اختصار مخل.',mods.includes('cot')?'حلّل المشكلة خطوة بخطوة قبل صياغة الحل النهائي.':'',mods.includes('nofluff')?'يُمنع كتابة مقدمات أو خاتمات — ابدأ بالحل مباشرة.':'',mods.includes('vars')?'قدّم 3 بدائل وخيارات متنوعة.':'',mods.includes('edge')?'عالج جميع الأخطاء المحتملة والحالات القصوى.':'',lvl==='god'?'أضف تحسينات احترافية متقدمة.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
-      pr=`تقمّص دور خبير عالمي في (${ROLES[curCat]}).\n\n### الهدف\n"${raw}"\n\n### الشروط\n${rl}\n\n### المخرجات\n- قسّم النتيجة لخطوات منظمة.\n- اختم بـ 3 نصائح احترافية.`;
+      const rl=['قدّم حلاً كاملاً 100% بدون اختصار.',mods.includes('cot')?'حلّل خطوة بخطوة قبل الإجابة.':'',mods.includes('nofluff')?'بدون مقدمات أو خاتمات — ابدأ بالحل فوراً.':'',mods.includes('vars')?'قدّم 3 بدائل متنوعة.':'',mods.includes('edge')?'عالج جميع الأخطاء والحالات القصوى.':'',lvl==='god'?'أضف تحسينات متقدمة.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
+      pr=`تقمّص دور (${getRole()}).\n\n### الهدف\n"${raw}"\n\n### الشروط\n${rl}\n\n### المخرجات\n- حل منظم + 3 نصائح احترافية.`;
     }
-    $('currentOut').textContent=pr;$('resultWrap').style.display='block';
-    hist.unshift({id:Date.now(),cat:curCat,idea:raw.slice(0,55),text:pr,pin:false,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
-    if(hist.length>100)hist.pop();saveHist();
+    $('chainWrap').style.display='none';$('currentOut').textContent=pr;$('resultWrap').style.display='block';
+    updateMeter(pr,false);addHist(curCat,raw,pr);
   };
-  window.launchDuck=()=>navigator.clipboard.writeText($('currentOut').textContent).then(()=>window.open('https://duck.ai','_blank'));
+  window.buildChain=()=>{
+    const lang=$('langOut').value;let raw=$('idea').value.trim();
+    if(!raw){const p=IDEAS[curCat]||IDEAS.coding;raw=p[Math.floor(Math.random()*p.length)];$('idea').value=raw;}
+    const r=getRole(),steps=lang==='en'?[
+      {t:'Step 1: Blueprint',p:`Act as a ${r}. Design the complete architectural blueprint and plan for: "${raw}".`},
+      {t:'Step 2: Execution',p:`Based on the blueprint for "${raw}", build the complete 100% functional implementation.`},
+      {t:'Step 3: Polish & Security',p:`Upgrade "${raw}" with elite performance optimizations and security hardening.`}
+    ]:[
+      {t:'الخطوة 1: التخطيط',p:`تقمّص دور (${r}). ضع خطة متكاملة لمشروع: "${raw}".`},
+      {t:'الخطوة 2: التنفيذ',p:`بناءً على الخطة السابقة لمشروع "${raw}"، نفّذ الحل الكامل بنسبة 100%.`},
+      {t:'الخطوة 3: التحسين والحماية',p:`راجع تنفيذ "${raw}" وأضف أقوى تحسينات الأداء والحماية.`}
+    ];
+    $('resultWrap').style.display='none';$('chainWrap').style.display='block';
+    $('chainWrap').innerHTML=steps.map(s=>`<div class="chain-step"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px"><b style="color:var(--wr);font-size:.88rem">🔗 ${s.t}</b><div style="display:flex;gap:5px"><button class="act grn sm" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(s.p)}')).then(()=>alert('✅ تم النسخ!'))">نسخ</button><button class="act sm" style="background:#3b82f6" onclick="launchDuck(decodeURIComponent('${encodeURIComponent(s.p)}'))">🦆 Duck.ai</button></div></div><div class="out-txt">${s.p.replace(/</g,'&lt;')}</div></div>`).join('');
+    updateMeter(steps[0].p,false);addHist(curCat,`[Chain 3x] ${raw}`,steps.map(s=>`--- ${s.t} ---\n${s.p}`).join('\n\n'));
+  };
+  function addHist(cat,idea,text){hist.unshift({id:Date.now(),cat,idea:idea.slice(0,55),text,pin:false,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});if(hist.length>100)hist.pop();saveHist();}
+  window.launchDuck=txt=>navigator.clipboard.writeText(txt).then(()=>window.open('https://duck.ai','_blank'));
   function saveHist(){localStorage.setItem('pf_prompts_v1',JSON.stringify(hist));renderHist();}
   window.togglePin=id=>{hist=hist.map(x=>x.id===id?{...x,pin:!x.pin}:x);saveHist();};
   window.toggleFavFilter=()=>{onlyFav=!onlyFav;$('favFilterBtn').style.background=onlyFav?'var(--wr)':'#1f2937';$('favFilterBtn').style.color=onlyFav?'#000':'#fff';renderHist();};
-  window.copyText=id=>navigator.clipboard.writeText($(id).textContent).then(()=>alert('✅ تم نسخ البرومبت!'));
+  window.copyText=id=>navigator.clipboard.writeText($(id).textContent).then(()=>alert('✅ تم النسخ!'));
   window.delItem=id=>{hist=hist.filter(x=>x.id!==id);saveHist();};
   window.clearHist=()=>{if(confirm('مسح جميع البرومبتات؟')){hist=[];saveHist();}};
   window.exportBackup=()=>{if(!hist.length)return alert('السجل فارغ');const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(hist,null,2));a.download=`PromptForge_Backup_${new Date().toISOString().slice(0,10)}.json`;a.click();};
@@ -177,7 +223,7 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
     if(!list.length){$('histList').innerHTML='<p style="color:var(--mt);font-size:.88rem">لا توجد نتائج. اضغط (برومبت جديد) للبدء!</p>';return;}
     $('histList').innerHTML=list.map(x=>`<div class="hist-item ${x.pin?'pinned':''}"><div class="hist-head"><span>${x.pin?'⭐ ':''}<b>#${x.cat.toUpperCase()}</b> • ${x.idea}... (${x.time})</span><div style="display:flex;gap:5px"><button class="act sm" style="background:${x.pin?'var(--wr)':'#1f2937'};color:${x.pin?'#000':'#fff'}" onclick="togglePin(${x.id})">${x.pin?'مثبّت':'⭐ تثبيت'}</button><button class="act grn sm" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(x.text)}')).then(()=>alert('✅ تم النسخ!'))">نسخ</button><button class="act sm" style="background:var(--dn)" onclick="delItem(${x.id})">حذف</button></div></div><div class="out-txt" style="max-height:110px;overflow:auto;font-size:.8rem">${x.text.replace(/</g,'&lt;')}</div></div>`).join('');
   };
-  renderHist();
+  renderCats();renderHist();
 })();
 </script>
 </body>
