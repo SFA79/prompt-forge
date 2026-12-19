@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PromptForge Studio v3.0 — مولد البرومبتات المتكامل</title>
+<title>PromptForge Studio v4.0 — Mega-Prompt Engine</title>
 <style>
 :root{--bg:#090d16;--cd:#111827;--bd:#1f2937;--pr:#6366f1;--ac:#10b981;--wr:#f59e0b;--dn:#ef4444;--tx:#f3f4f6;--mt:#9ca3af}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;background:var(--bg);color:var(--tx);min-height:100vh}
 header{background:var(--cd);border-bottom:1px solid var(--bd);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 header h1{margin:0;font-size:1.15rem;display:flex;align-items:center;gap:8px}
-.bdg{background:#6366f122;color:#818cf8;border:1px solid var(--pr);padding:2px 8px;border-radius:12px;font-size:.75rem}
+.bdg{background:#10b98122;color:var(--ac);border:1px solid var(--ac);padding:2px 8px;border-radius:12px;font-size:.75rem}
 main{max-width:960px;margin:18px auto;padding:0 12px}
 .box{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
 .cats,.mods{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -35,7 +35,7 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
 </head>
 <body>
 <header>
-  <h1>⚡ PromptForge Studio <span class="bdg">v3.0 Ultimate</span></h1>
+  <h1>⚡ PromptForge Studio <span class="bdg">v4.0 Mega-Prompt</span></h1>
   <div style="display:flex;gap:6px">
     <button class="act sm" style="background:#1f2937" onclick="exportBackup()">⬇️ تصدير</button>
     <button class="act sm" style="background:#1f2937" onclick="$('impFile').click()">⬆️ استيراد</button>
@@ -127,78 +127,57 @@ button.grn{background:var(--ac)}button.wrn{background:var(--wr);color:#000}butto
   window.$=i=>document.getElementById(i);
   let curCat='coding',onlyFav=false,hist=JSON.parse(localStorage.getItem('pf_prompts_v1')||'[]'),customCats=JSON.parse(localStorage.getItem('pf_custom_cats')||'[]');
   const BASE_CATS=[
-    {id:'coding',name:'💻 برمجة وتطوير',role:'Principal Software Architect'},
-    {id:'images',name:'🖼️ برومبت صور',role:'Master Visual Prompt Engineer'},
-    {id:'anime',name:'🎨 أنمي ورسم AI',role:'Master Anime Art Director'},
-    {id:'games',name:'🎮 تطوير ألعاب',role:'Lead Game Designer'},
-    {id:'writing',name:'✍️ كتابة وتسويق',role:'Senior Copywriter'},
-    {id:'design',name:'🖌️ تصميم واجهات',role:'Staff UI/UX Designer'},
-    {id:'business',name:'📈 مشاريع وأفكار',role:'Startup Strategist'}
+    {id:'coding',name:'💻 برمجة وتطوير',role:'Principal Full-Stack Software Architect'},
+    {id:'images',name:'🖼️ برومبت صور',role:'Master Visual Director'},
+    {id:'anime',name:'🎨 أنمي ورسم AI',role:'Lead Anime Key-Visual Director'},
+    {id:'games',name:'🎮 تطوير ألعاب',role:'Principal Game Systems Architect'},
+    {id:'writing',name:'✍️ كتابة وتسويق',role:'Chief Direct-Response Copywriter'},
+    {id:'design',name:'🖌️ تصميم واجهات',role:'Principal UI/UX Design Architect'},
+    {id:'business',name:'📈 مشاريع وأفكار',role:'Venture Builder & SaaS Strategist'}
   ];
   function renderCats(){$('catList').innerHTML=[...BASE_CATS,...customCats].map(c=>`<button class="cat ${c.id===curCat?'on':''}" onclick="selectCat('${c.id}')">${c.name}</button>`).join('');}
   window.selectCat=id=>{curCat=id;renderCats();$('imgStyleRow').style.display=curCat==='images'?'block':'none';};
   window.addCustomCat=()=>{
     const name=prompt('اكتب اسم التخصص الجديد:');if(!name||!name.trim())return;
-    const role=prompt('اكتب دور الخبير (اختياري):')||`Expert in ${name.trim()}`;
+    const role=prompt('اكتب دور الخبير (اختياري):')||`Principal Expert in ${name.trim()}`;
     const id='cust_'+Date.now();customCats.push({id,name:name.trim(),role:role.trim()});
     localStorage.setItem('pf_custom_cats',JSON.stringify(customCats));curCat=id;renderCats();
   };
   document.querySelectorAll('.mod').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
   const IDEAS={
-    coding:['Build a browser audio synthesizer and WAV exporter in single-file HTML/JS','Create a client-side password vault with AES-256 encryption'],
-    images:['Sleek matte-black futuristic hypercar in a red desert canyon at twilight','Floating medieval stone castle on a sky island with crystal waterfalls'],
-    anime:['Cyberpunk samurai warrior on a neon Tokyo rooftop in heavy rain, glowing katana','Ancient desert sorcerer summoning golden geometric runes under starry sky'],
-    games:['2D roguelike dungeon crawler with procedural room generation','Retro 16-bit space shooter boss fight state machine with bullet-hell'],
-    writing:['High-converting landing page copy for a developer SaaS tool','Viral 60-second YouTube Shorts script explaining a tech concept'],
-    design:['Ultra-clean dark mode analytics dashboard UI with glassmorphism','Mobile-first fintech wallet interface focused on zero-friction transfers'],
-    business:['Micro-SaaS digital tool business model with zero monthly server costs','Step-by-step 7-day launch blueprint for a paid indie developer tool']
+    coding:['Build a complete single-file browser audio synthesizer with multi-oscillator controls, waveform visualizer, and instant WAV export','Create an offline zero-knowledge AES-256 encrypted password vault web app with strength generator and JSON backup'],
+    images:['A sleek matte-black futuristic hypercar parked inside a red sandstone desert canyon at twilight, glowing crimson LED light bars','A majestic floating medieval stone castle perched on a lush sky island with glowing turquoise crystal waterfalls and sunset clouds'],
+    anime:['A lone cyberpunk samurai warrior standing on a rain-slicked neon Tokyo skyscraper rooftop at night, holding a glowing cyan energy katana','An ancient desert celestial sorcerer summoning intricate glowing golden geometric magic circles under a starry night sky'],
+    games:['A complete 2D top-down roguelike dungeon crawler engine in HTML5 Canvas with procedural room generation and enemy AI','A retro 16-bit arcade space shooter boss battle system with multi-phase bullet-hell patterns and screen shake'],
+    writing:['A high-converting SaaS landing page copy using the Problem-Agitate-Solution framework with irresistible headlines and FAQ','A viral 60-second tech explainer video script with a 3-second hook, fast visual pacing, and strong call-to-action'],
+    design:['An ultra-clean dark-mode SaaS analytics dashboard UI featuring glassmorphism cards, interactive charts, and high contrast','A mobile-first fintech digital wallet interface designed for zero-friction transfers and clear visual hierarchy'],
+    business:['A complete Micro-SaaS digital utility business blueprint targeting indie creators with zero recurring server costs','A step-by-step 14-day product launch and organic traffic growth system for solo software creators']
   };
   const IMG_STYLES={
-    photo:'ultra-realistic photography, 35mm lens, dramatic rim lighting, photorealistic, 8k',
-    '3d':'stylized 3D isometric game asset, Blender Cycles render, soft lighting, 8k',
-    pixel:'authentic 16-bit pixel art sprite, crisp pixel edges, retro palette, clean dithering',
-    logo:'minimalist modern vector logo, bold geometric shapes, high contrast, dark background',
-    fantasy:'epic digital concept art painting, volumetric god rays, ArtStation masterpiece'
+    photo:'ultra-realistic commercial photography, 35mm prime lens f/1.4, dramatic natural rim lighting, cinematic color grading, photorealistic, 8k resolution, sharp focus',
+    '3d':'stylized 3D isometric game asset, Blender Cycles render, soft global illumination, ambient occlusion shadows, rich PBR materials, clean solid dark background, 8k',
+    pixel:'authentic 16-bit pixel art masterpiece, razor-sharp pixel edges, cohesive retro color palette, manual dithering, clean silhouette, solid dark background, zero blur',
+    logo:'minimalist modern vector esports and tech brand logo, bold geometric symmetry, clean flat shading, high contrast, centered on solid dark background, crisp edges',
+    fantasy:'epic digital concept art painting, dramatic volumetric god rays, intricate environmental storytelling, atmospheric perspective, ArtStation trending masterpiece, 8k'
   };
   window.updateMeter=(txt,isRaw)=>{
-    let sc=isRaw?Math.min(100,txt.trim().split(/\s+/).filter(Boolean).length*12+(txt.length>25?20:0)):95;
-    $('meterLabel').textContent=isRaw?(sc>=80?'⚡ قوة الفكرة ممتازة':sc>=40?'⚡ جيدة — أضف تفاصيل أكثر':'⚡ قصيرة — اكتب وصفاً أو اضغط برومبت جديد'):'🏆 جودة البرومبت المُولَّد: احترافي متكامل';
+    let sc=isRaw?Math.min(100,txt.trim().split(/\s+/).filter(Boolean).length*12+(txt.length>25?20:0)):98;
+    $('meterLabel').textContent=isRaw?(sc>=80?'⚡ قوة الفكرة ممتازة وجاهزة للتوليد':sc>=40?'⚡ جيدة — أضف تفاصيل أكثر':'⚡ قصيرة — اكتب وصفاً أو اضغط برومبت جديد'):'🏆 Mega-Prompt تنفيذي عملاق جاهز للصق المباشر (98%)';
     $('meterPct').textContent=sc+'%';$('meterFill').style.width=sc+'%';
     $('meterFill').style.background=sc>=75?'var(--ac)':sc>=40?'var(--wr)':'var(--dn)';
   };
   function getRole(){return ([...BASE_CATS,...customCats].find(x=>x.id===curCat)||BASE_CATS[0]).role;}
-    window.buildPrompt=(rnd)=>{
-    const lang=$('langOut').value,lvl=$('level').value,mods=[...document.querySelectorAll('.mod.on')].map(x=>x.dataset.m);
-    let raw=$('idea').value.trim();
-    if(rnd||!raw){const p=IDEAS[curCat]||IDEAS.coding;raw=p[Math.floor(Math.random()*p.length)];if(rnd)$('idea').value=raw;}
-    let pr='';
-    if(curCat==='images'){
-      const st=$('imgStyle').value,ex=mods.includes('vars')?' (3 distinct variations)':'';
-      pr=lang==='en'?`${raw}, ${IMG_STYLES[st]}, masterpiece, best quality${ex}`:`أنشئ صورة فائقة الدقة: ${raw}، بأسلوب (${$('imgStyle').options[$('imgStyle').selectedIndex].text})، جودة 8K${ex}.`;
-    }else if(curCat==='anime'){
-      const ex=mods.includes('vars')?' (3 lighting variations)':'';
-      pr=lang==='en'?`/imagine prompt: ${raw}, masterpiece, ultra-detailed anime key visual, volumetric lighting --ar 16:9 --v 6.0${ex}`:`أنشئ صورة أنمي احترافية: ${raw}، إضاءة درامية، جودة 8K${ex}.`;
-    }else if(lang==='en'){
-      const rl=['Deliver 100% complete output with zero placeholders.',mods.includes('cot')?'Think step-by-step internally first.':'',mods.includes('nofluff')?'ZERO filler — start directly with output.':'',mods.includes('vars')?'Provide 3 creative variations.':'',mods.includes('edge')?'Handle edge cases and security proactively.':'',lvl==='god'?'Apply elite optimizations.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
-      pr=`Act as a ${getRole()}.\n\n### OBJECTIVE\n"${raw}"\n\n### CONSTRAINTS\n${rl}\n\n### FORMAT\n- Clean structured output + 3 pro tips.`;
-    }else{
-      const rl=['قدّم حلاً كاملاً 100% بدون اختصار.',mods.includes('cot')?'حلّل خطوة بخطوة قبل الإجابة.':'',mods.includes('nofluff')?'بدون مقدمات أو خاتمات — ابدأ بالحل فوراً.':'',mods.includes('vars')?'قدّم 3 بدائل متنوعة.':'',mods.includes('edge')?'عالج جميع الأخطاء والحالات القصوى.':'',lvl==='god'?'أضف تحسينات متقدمة.':''].filter(Boolean).map((r,i)=>`${i+1}. ${r}`).join('\n');
-      pr=`تقمّص دور (${getRole()}).\n\n### الهدف\n"${raw}"\n\n### الشروط\n${rl}\n\n### المخرجات\n- حل منظم + 3 نصائح احترافية.`;
-    }
-    $('chainWrap').style.display='none';$('currentOut').textContent=pr;$('resultWrap').style.display='block';
-    updateMeter(pr,false);addHist(curCat,raw,pr);
-  };
-  window.buildChain=()=>{
+    window.buildChain=()=>{
     const lang=$('langOut').value;let raw=$('idea').value.trim();
     if(!raw){const p=IDEAS[curCat]||IDEAS.coding;raw=p[Math.floor(Math.random()*p.length)];$('idea').value=raw;}
     const r=getRole(),steps=lang==='en'?[
-      {t:'Step 1: Blueprint',p:`Act as a ${r}. Design the complete architectural blueprint and plan for: "${raw}".`},
-      {t:'Step 2: Execution',p:`Based on the blueprint for "${raw}", build the complete 100% functional implementation.`},
-      {t:'Step 3: Polish & Security',p:`Upgrade "${raw}" with elite performance optimizations and security hardening.`}
+      {t:'Step 1: System Architecture & Blueprint',p:`Act as a ${r}. Directly output the complete technical architecture, user flow, file structure, and edge-case checklist for building: "${raw}". Be exhaustive, structured, and skip all conversational filler.`},
+      {t:'Step 2: Full Production Implementation',p:`Act as a ${r}. Based on the architecture for "${raw}", write and deliver the COMPLETE, 100% functional, production-ready implementation with modern dark UI, responsive design, and zero placeholders.`},
+      {t:'Step 3: Security Hardening & Pro Upgrades',p:`Act as a ${r}. Audit the implementation of "${raw}" and deliver the upgraded version with elite performance optimizations, security protections, and advanced pro features.`}
     ]:[
-      {t:'الخطوة 1: التخطيط',p:`تقمّص دور (${r}). ضع خطة متكاملة لمشروع: "${raw}".`},
-      {t:'الخطوة 2: التنفيذ',p:`بناءً على الخطة السابقة لمشروع "${raw}"، نفّذ الحل الكامل بنسبة 100%.`},
-      {t:'الخطوة 3: التحسين والحماية',p:`راجع تنفيذ "${raw}" وأضف أقوى تحسينات الأداء والحماية.`}
+      {t:'الخطوة 1: المعمارية التقنية وخطة البناء',p:`تقمّص دور (${r}). اكتب مباشرة البنية التقنية الكاملة، وتدفق المستخدم، والمكونات الأساسية، وقائمة الحالات الاستثنائية لمشروع: "${raw}" بدون أي مقدمات.`},
+      {t:'الخطوة 2: التنفيذ الكامل والجاهز للإطلاق',p:`تقمّص دور (${r}). بناءً على المعمارية السابقة لمشروع "${raw}"، نفّذ وسلم المشروع الكامل والجاهز للعمل بنسبة 100% بتصميم عصري متجاوب وبدون أي اختصار.`},
+      {t:'الخطوة 3: التطوير الفائق والحماية والأداء',p:`تقمّص دور (${r}). راجع التنفيذ السابق لمشروع "${raw}" وسلم النسخة المطورة بأقوى تحسينات السرعة والحماية والمزايا الاحترافية.`}
     ];
     $('resultWrap').style.display='none';$('chainWrap').style.display='block';
     $('chainWrap').innerHTML=steps.map(s=>`<div class="chain-step"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px"><b style="color:var(--wr);font-size:.88rem">🔗 ${s.t}</b><div style="display:flex;gap:5px"><button class="act grn sm" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(s.p)}')).then(()=>alert('✅ تم النسخ!'))">نسخ</button><button class="act sm" style="background:#3b82f6" onclick="launchDuck(decodeURIComponent('${encodeURIComponent(s.p)}'))">🦆 Duck.ai</button></div></div><div class="out-txt">${s.p.replace(/</g,'&lt;')}</div></div>`).join('');
